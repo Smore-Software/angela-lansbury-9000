@@ -56,3 +56,10 @@ async def test_full_page_of_warnings_fits_message_limit(build_view):
                 for i in range(25)]
     view = build_view(*channels, delete_after=30)
     assert len(view.current_page_content) <= 2000
+
+
+@pytest.mark.parametrize('config_count, pages', [(0, 1), (1, 1), (10, 1), (11, 2), (20, 2), (21, 3)])
+async def test_page_count_has_no_blank_last_page(build_view, config_count, pages):
+    view = build_view(*(_channel(i + 1) for i in range(config_count)))
+    assert view.page_count == pages
+    assert (view.next_page in view.children) == (pages > 1)

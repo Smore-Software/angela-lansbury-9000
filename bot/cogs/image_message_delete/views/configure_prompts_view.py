@@ -1,3 +1,4 @@
+import math
 from typing import List
 
 import nextcord.ui
@@ -46,7 +47,7 @@ class ConfigurePromptsView(nextcord.ui.View):
 
     @property
     def page_count(self):
-        return len(self.config_displays) // PER_PAGE + 1
+        return max(1, math.ceil(len(self.config_displays) / PER_PAGE))
 
     @property
     def current_page_displays(self):
