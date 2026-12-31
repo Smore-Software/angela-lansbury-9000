@@ -56,7 +56,7 @@ class ConfigurePromptsView(nextcord.ui.View):
     def current_page_content(self):
         content = '## Channel Configs\n' + '\n'.join(self.current_page_displays)
         if self.permissions_issue:
-            content += '\n-# A ⚠️ icon indicates that I do not have the required permissions to do image deletions in ' \
+            content += '\n\n-# A ⚠️ icon indicates that I do not have the required permissions to do image deletions in ' \
                        'that channel. A server admin can fix this by giving me the permissions listed as missing.'
         if self.page_count > 1:
             content += f'\n\n-# Page {self.current_page_idx + 1}/{self.page_count}'
@@ -70,7 +70,7 @@ class ConfigurePromptsView(nextcord.ui.View):
             missing = config.missing_permissions(self.bot_user)
             if missing:
                 permission_issue = True
-                displays.append(f'- ~~{config.display}~~ ⚠️ Missing: {", ".join(missing)}')
+                displays.append(f'- ~~{config.display}~~ ⚠️\n-# Missing: {", ".join(missing)}')
             else:
                 displays.append(f'- {config.display}')
         return displays, permission_issue

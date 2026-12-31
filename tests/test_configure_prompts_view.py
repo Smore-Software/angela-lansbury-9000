@@ -39,7 +39,7 @@ async def test_permitted_channel_has_no_warning(build_view):
 async def test_names_each_missing_permission(build_view):
     view = build_view(_channel(1, manage_messages=False, send_messages=False), _channel(2))
     assert view.config_displays == [
-        '- ~~<#1>: (**Keep**)~~ ⚠️ Missing: Manage Messages, Send Messages',
+        '- ~~<#1>: (**Keep**)~~ ⚠️\n-# Missing: Manage Messages, Send Messages',
         '- <#2>: (**Keep**)',
     ]
     assert 'permissions listed as missing' in view.current_page_content
@@ -48,7 +48,7 @@ async def test_names_each_missing_permission(build_view):
 async def test_hidden_channel_names_only_view_channel(build_view):
     view = build_view(_channel(1, view_channel=False, manage_messages=False, read_message_history=False,
                                send_messages=False))
-    assert view.config_displays == ['- ~~<#1>: (**Keep**)~~ ⚠️ Missing: View Channel']
+    assert view.config_displays == ['- ~~<#1>: (**Keep**)~~ ⚠️\n-# Missing: View Channel']
 
 
 async def test_full_page_of_warnings_fits_message_limit(build_view):
