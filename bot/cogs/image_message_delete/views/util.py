@@ -2,6 +2,12 @@ import nextcord
 
 from db import UserChannelSettings
 
+REQUIRED_PERMISSIONS = {
+    'manage_messages': 'Manage Messages',
+    'read_message_history': 'Read Message History',
+    'send_messages': 'Send Messages',
+}
+
 
 class UserChannelConfigViewModel:
     def __init__(self, channel: nextcord.TextChannel | nextcord.Thread, db_model: 'UserChannelSettings'):
@@ -18,14 +24,12 @@ class UserChannelConfigViewModel:
             return f'**{days} days**' if days > 1 else '**1 day**'
         return f'{self._channel.mention}: ({days_to_string(self._db_model.delete_after)})'
 
-    def bot_has_permissions(self, bot_member: nextcord.Member):
+    def missing_permissions(self, bot_member: nextcord.Member) -> list[str]:
         channel_perms = self._channel.permissions_for(bot_member)
-        checks = [
-            channel_perms.manage_messages,
-            channel_perms.read_message_history,
-            channel_perms.send_messages
-        ]
-        return all(checks)
+        if not channel_perms.view_channel:
+            # Every other permission reads as denied without this one, so listing them would mislead.
+            return ['View Channel']
+        return [label for name, label in REQUIRED_PERMISSIONS.items() if not getattr(channel_perms, name)]
 
 
 def compile_user_channel_config_view_models(db_models: list['UserChannelSettings'],

@@ -57,7 +57,7 @@ class ConfigurePromptsView(nextcord.ui.View):
         content = '## Channel Configs\n' + '\n'.join(self.current_page_displays)
         if self.permissions_issue:
             content += '\n-# A ⚠️ icon indicates that I do not have the required permissions to do image deletions in ' \
-                       'that channel.'
+                       'that channel. A server admin can fix this by giving me the permissions listed as missing.'
         if self.page_count > 1:
             content += f'\n\n-# Page {self.current_page_idx + 1}/{self.page_count}'
         return content
@@ -67,29 +67,13 @@ class ConfigurePromptsView(nextcord.ui.View):
         displays = []
         permission_issue = False
         for config in configs:
-            if not config.bot_has_permissions(self.bot_user):
+            missing = config.missing_permissions(self.bot_user)
+            if missing:
                 permission_issue = True
-                displays.append(f'- ~~{config.display}~~ ⚠️')
+                displays.append(f'- ~~{config.display}~~ ⚠️ Missing: {", ".join(missing)}')
             else:
                 displays.append(f'- {config.display}')
         return displays, permission_issue
-
-    def generate_current_configuration_display(self):
-        if not self.image_deletion_enabled:
-            return 'Image deletion is disabled.'
-        configs = self._get_current_configuration()
-        if not configs:
-            return '## No channel configurations set.'
-        displays = []
-        permission_issue = False
-        for config in configs:
-            if not config.bot_has_permissions(self.bot_user):
-                permission_issue = True
-                displays.append(f'- ~~{config.display}~~ ⚠️')
-            else:
-                displays.append(f'- {config.display}')
-        permission_text = '-# A ⚠️ icon indicates that I do not have the required permissions to do image deletions in that channel.\n' if permission_issue else ''
-        return '## Channel Configs\n' + '\n'.join(displays) + '\n' + permission_text
 
     async def go_back(self, interaction: nextcord.Interaction):
         self.current_page_idx -= 1

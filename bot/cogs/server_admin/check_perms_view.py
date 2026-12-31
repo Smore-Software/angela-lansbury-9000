@@ -1,6 +1,9 @@
 import nextcord
 from nextcord.ext import menus
 
+# Keeps a page made entirely of these fields under Discord's 6000-character embed limit.
+HIDDEN_CHANNELS_PER_FIELD = 10
+
 
 class CheckPermsPageSource(menus.ListPageSource):
     def __init__(self, data, server_perms_description: str):
@@ -21,12 +24,15 @@ class CheckPermsPageSource(menus.ListPageSource):
 
 def get_channel_perm_entries(guild: nextcord.Guild):
     entries = []
+    hidden_mentions = []
     for channel in guild.channels:
         if isinstance(channel, nextcord.VoiceChannel) or isinstance(channel, nextcord.CategoryChannel):
             continue
         channel_issues = []
         perms = channel.permissions_for(guild.me)
         if not perms.view_channel:
+            # Discord hides these channels' names from the bot, so only a mention can identify them.
+            hidden_mentions.append(channel.mention)
             continue
         if not perms.read_message_history:
             channel_issues.append(f'Read Message History: ❌')
@@ -40,4 +46,7 @@ def get_channel_perm_entries(guild: nextcord.Guild):
             channel_issues.append(f'Manage Threads: ❌')
         if channel_issues:
             entries.append((f'#{channel.name}', '\n'.join(channel_issues)))
+    for i in range(0, len(hidden_mentions), HIDDEN_CHANNELS_PER_FIELD):
+        # Mentions only render in a field's value, not its name.
+        entries.append(('View Channel: ❌', '\n'.join(hidden_mentions[i:i + HIDDEN_CHANNELS_PER_FIELD])))
     return entries

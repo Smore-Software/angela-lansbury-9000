@@ -14,6 +14,7 @@ def check_perms(guild: nextcord.Guild):
         else 'Send Messages: ❌',
         'Manage Threads: ✅' if guild_perms.manage_threads
         else 'Manage Threads: ❌',
-        '## Potential Channel Permissions Issues\n> This does not include channels the bot cannot see.\n'
+        '## Potential Channel Permissions Issues\n> Channels I cannot view are listed last. Ignore any that are '
+        'meant to be hidden from me.\n'
     ]
     return results
