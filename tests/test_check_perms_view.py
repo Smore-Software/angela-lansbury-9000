@@ -42,7 +42,7 @@ def test_hidden_channels_are_mentioned_after_visible_ones():
     guild = _guild(_hidden(1), _channel(2, 'pets', manage_messages=False), _hidden(3, cls=FakeForumChannel))
     assert get_channel_perm_entries(guild) == [
         ('#pets', 'Manage Messages: ❌'),
-        ('View Channel: ❌', '<#1>\n<#3>'),
+        ('❌ Cannot View These Channels:', '<#1>\n<#3>'),
     ]
 
 

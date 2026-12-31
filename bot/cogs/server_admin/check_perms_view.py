@@ -48,5 +48,5 @@ def get_channel_perm_entries(guild: nextcord.Guild):
             entries.append((f'#{channel.name}', '\n'.join(channel_issues)))
     for i in range(0, len(hidden_mentions), HIDDEN_CHANNELS_PER_FIELD):
         # Mentions only render in a field's value, not its name.
-        entries.append(('View Channel: ❌', '\n'.join(hidden_mentions[i:i + HIDDEN_CHANNELS_PER_FIELD])))
+        entries.append(('❌ Cannot View These Channels:', '\n'.join(hidden_mentions[i:i + HIDDEN_CHANNELS_PER_FIELD])))
     return entries
